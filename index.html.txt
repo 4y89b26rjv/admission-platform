@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>升學申請協作平台｜特殊選才 &amp; 推甄申請</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Sans TC 與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <!-- 載入 Font Awesome 圖示庫 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* 自訂捲軸樣式 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* 隱藏未啟用的分頁 */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Toast 動畫 */
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translate(-50%, 16px); }
+      100% { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-enter {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 md:h-16 gap-3">
+        <!-- 品牌 Logo -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('search')">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-800 flex items-center justify-center text-white shadow-md">
+              <i class="fa-solid fa-graduation-cap text-lg"></i>
+            </div>
+            <div>
+              <h1 class="text-lg font-bold text-slate-900 leading-tight">升學申請協作平台</h1>
+              <p class="text-xs text-slate-500 font-medium">特殊選才 · 申請入學推甄</p>
+            </div>
+          </div>
+          <!-- 手機版重設按鈕 -->
+          <button onclick="resetDemoData()" class="md:hidden text-xs text-slate-500 hover:text-indigo-600 px-2.5 py-1.5 rounded-lg border border-slate-200 transition">
+            <i class="fa-solid fa-rotate-right mr-1"></i>重設範例
+          </button>
+        </div>
+
+        <!-- 導覽分頁按鈕 -->
+        <nav class="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0 no-scrollbar" id="main-nav">
+          <button data-tab="search" onclick="switchTab('search')" class="nav-btn active flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-indigo-50 text-indigo-700">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>校系探索</span>
+          </button>
+          <button data-tab="goals" onclick="switchTab('goals')" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <i class="fa-solid fa-bullseye"></i>
+            <span>我的志願</span>
+            <span id="nav-goals-badge" class="ml-0.5 px-1.5 py-0.5 text-xs rounded-full bg-indigo-600 text-white font-bold">0</span>
+          </button>
+          <button data-tab="timeline" onclick="switchTab('timeline')" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>時程規劃</span>
+          </button>
+          <button data-tab="collab" onclick="switchTab('collab')" class="nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <i class="fa-solid fa-comments"></i>
+            <span>繳件協作</span>
+          </button>
+        </nav>
+
+        <!-- 桌機版重設範例按鈕 -->
+        <div class="hidden md:flex items-center gap-2">
+          <span class="text-xs text-emerald-600 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full font-medium">
+            <i class="fa-solid fa-cloud-arrow-up mr-1"></i>自動儲存中
+          </span>
+          <button onclick="resetDemoData()" title="還原預設範例資料" class="text-xs text-slate-500 hover:text-indigo-700 hover:bg-indigo-50 px-3 py-1.5 rounded-lg border border-slate-200 transition">
+            <i class="fa-solid fa-rotate-right mr-1"></i>重設範例
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+
+    <!-- ==================== 分頁 1：智慧搜尋與篩選 ==================== -->
+    <section id="tab-search" class="tab-panel active">
+      <!-- 歡迎與搜尋橫幅 -->
+      <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-blue-900 rounded-2xl p-6 md:p-8 text-white shadow-lg mb-6 relative overflow-hidden">
+        <div class="absolute right-0 top-0 -mt-8 -mr-8 w-48 h-48 rounded-full bg-white opacity-5 pointer-events-none"></div>
+        <div class="absolute right-24 bottom-0 -mb-12 w-32 h-32 rounded-full bg-indigo-400 opacity-10 pointer-events-none"></div>
+        <div class="relative z-10">
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-700/70 border border-indigo-500/40 text-indigo-100 text-xs font-semibold mb-3">
+            <i class="fa-solid fa-sparkles mr-1"></i>智慧校系探索資料庫
+          </span>
+          <h2 class="text-2xl md:text-3xl font-bold mb-2">找到最適合你的特殊選才與推甄目標</h2>
+          <p class="text-indigo-100 text-sm md:text-base max-w-2xl mb-6">輸入校名、系名或專長關鍵字，快速比對申請管道、學群領域與必繳備審資料，一鍵加入個人志願清單。</p>
+
+          <!-- 搜尋與篩選控制列 -->
+          <div class="bg-white/95 backdrop-blur rounded-xl p-3 shadow-md grid grid-cols-1 md:grid-cols-12 gap-3 text-slate-800">
+            <div class="md:col-span-6 relative flex items-center">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5"></i>
+              <input id="search-input" type="text" placeholder="搜尋校名、系名或關鍵字（如：資工、程式、建築、不分系）..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-white">
+            </div>
+            <div class="md:col-span-3">
+              <select id="filter-channel" class="w-full px-3 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-white font-medium">
+                <option value="全部">申請管道：全部</option>
+                <option value="特殊選才">特殊選才</option>
+                <option value="申請入學推甄">申請入學推甄</option>
+              </select>
+            </div>
+            <div class="md:col-span-3">
+              <select id="filter-group" class="w-full px-3 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-white font-medium">
+                <option value="全部">學群領域：全部</option>
+                <option value="資訊">資訊</option>
+                <option value="工程">工程</option>
+                <option value="商管">商管</option>
+                <option value="人文">人文</option>
+                <option value="醫藥">醫藥</option>
+                <option value="設計">設計</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 搜尋結果統計與清單 -->
+      <div class="flex items-center justify-between mb-4">
+        <p class="text-sm text-slate-600 font-medium">
+          共找到 <span id="search-count" class="text-indigo-700 font-bold">0</span> 個符合條件的校系
+        </p>
+        <button onclick="clearSearchFilters()" class="text-xs text-slate-500 hover:text-indigo-600 font-medium transition">
+          清除篩選條件
+        </button>
+      </div>
+
+      <div id="programs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- 由 JS 動態產生校系卡片 -->
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：目標制定（我的志願清單） ==================== -->
+    <section id="tab-goals" class="tab-panel">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">我的志願清單</h2>
+          <p class="text-sm text-slate-500 mt-1">設定衝刺、務實與保底志願，並記錄你的個人優勢與申請備註。</p>
+        </div>
+        <button onclick="switchTab('search')" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+          <i class="fa-solid fa-plus"></i> 繼續探索校系
+        </button>
+      </div>
+
+      <!-- 統計卡片列 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-list-check"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">已選目標校系數</p>
+            <p class="text-2xl font-bold text-slate-900 mt-0.5"><span id="stat-goal-count">0</span> <span class="text-sm font-normal text-slate-400">間</span></p>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-hourglass-half"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">距離最近報名截止</p>
+            <p class="text-2xl font-bold text-slate-900 mt-0.5"><span id="stat-nearest-days">--</span> <span class="text-sm font-normal text-slate-400">天</span></p>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-chart-pie"></i>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between">
+              <p class="text-xs text-slate-500 font-medium">整體準備進度</p>
+              <span id="stat-overall-progress-text" class="text-sm font-bold text-emerald-600">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
+              <div id="stat-overall-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 志願清單容器 -->
+      <div id="goals-list" class="space-y-4">
+        <!-- 由 JS 動態產生 -->
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：時程規劃（申請進度追蹤） ==================== -->
+    <section id="tab-timeline" class="tab-panel">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-slate-900">時程規劃與進度追蹤</h2>
+        <p class="text-sm text-slate-500 mt-1">掌握從備審製作、報名截止到第二階段面試的每個重要里程碑。</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左側：新增待辦與整體進度 -->
+        <div class="lg:col-span-4 space-y-5">
+          <!-- 進度卡片 -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-slate-800">里程碑完成率</span>
+              <span id="milestone-progress-text" class="text-sm font-bold text-indigo-600">0 / 0 (0%)</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div id="milestone-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p class="text-xs text-slate-500 mt-3">勾選右側待辦事項即可即時更新完成進度。</p>
+          </div>
+
+          <!-- 新增自訂待辦表單 -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-calendar-plus text-indigo-600"></i> 新增自訂待辦 / 里程碑
+            </h3>
+            <form id="milestone-form" onsubmit="addMilestone(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">任務標題</label>
+                <input id="ms-title" type="text" required placeholder="例如：請資工老師寫推薦信"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">預計日期</label>
+                <input id="ms-date" type="date" required
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">分類標籤</label>
+                <select id="ms-category" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                  <option value="備審製作">備審製作</option>
+                  <option value="報名繳費">報名繳費</option>
+                  <option value="推薦信">推薦信</option>
+                  <option value="面試準備">面試準備</option>
+                  <option value="重要截止">重要截止</option>
+                </select>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+                <i class="fa-solid fa-plus mr-1"></i> 加入時程表
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 右側：時間軸清單 -->
+        <div class="lg:col-span-8">
+          <div class="bg-white rounded-2xl p-5 md:p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-5">
+              <h3 class="text-base font-bold text-slate-900">申請里程碑時間軸</h3>
+              <span class="text-xs text-slate-500">依日期由近到遠排序</span>
+            </div>
+            <div id="timeline-list" class="relative pl-6 border-l-2 border-indigo-100 space-y-5">
+              <!-- 由 JS 動態產生 -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4：繳件協作（備審資料檢核與協作） ==================== -->
+    <section id="tab-collab" class="tab-panel">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-slate-900">繳件協作與備審檢核</h2>
+        <p class="text-sm text-slate-500 mt-1">追蹤各目標校系的必繳文件狀態，並透過模擬協作留言板與指導老師、家長即時討論。</p>
+      </div>
+
+      <!-- 選擇要檢視的目標校系 -->
+      <div id="collab-program-tabs" class="flex items-center gap-2 overflow-x-auto pb-3 mb-4">
+        <!-- 由 JS 動態產生目標校系切換按鈕 -->
+      </div>
+
+      <div id="collab-content" class="space-y-4">
+        <!-- 由 JS 動態產生備審文件與協作留言區 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+      升學申請協作平台（特殊選才 / 推甄申請）期末專案示範網頁 · 所有資料皆儲存於瀏覽器 localStorage
+    </div>
+  </footer>
+
+  <!-- Toast 通知容器 -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 內建台灣大學校系範例資料庫（9 筆擬真資料）
+    // =========================================================================
+    const PROGRAMS_DB = [
+      {
+        id: 'ntu-csie',
+        university: '國立臺灣大學',
+        department: '資訊工程學系',
+        channel: '特殊選才',
+        group: '資訊',
+        deadline: '2026-11-18',
+        quota: '4 名',
+        requirements: ['學習歷程自述', '程式競賽證明', '專題研究報告', '推薦信 2 封'],
+        tags: ['APCS', '奧林匹亞', '軟體開發'],
+        summary: '歡迎在資訊科學、演算法競賽或開源專案具傑出表現之學生申請。'
+      },
+      {
+        id: 'nthu-ipst',
+        university: '國立清華大學',
+        department: '清華學院學士班（不分系）',
+        channel: '特殊選才',
+        group: '人文',
+        deadline: '2026-11-12',
+        quota: '30 名',
+        requirements: ['自傳與讀書計畫', '多元表現綜整心得', '特殊成就佐證', '推薦信 1 封'],
+        tags: ['跨領域', '拾穗計畫', '領導力'],
+        summary: '清華拾穗計畫核心科系，強調跨域學習潛力與獨特生命歷程。'
+      },
+      {
+        id: 'nycu-arete',
+        university: '國立陽明交通大學',
+        department: '百川學士學位學程',
+        channel: '特殊選才',
+        group: '資訊',
+        deadline: '2026-11-25',
+        quota: '28 名',
+        requirements: ['個人自傳', '學習計畫書', '作品集/競賽證明', '推薦信 2 封'],
+        tags: ['自主學習', '創客精神', '跨域'],
+        summary: '打破系所藩籬，適合具備強烈自主學習動機與實作經驗的申請者。'
+      },
+      {
+        id: 'ncku-arch',
+        university: '國立成功大學',
+        department: '建築學系',
+        channel: '申請入學推甄',
+        group: '設計',
+        deadline: '2027-05-05',
+        quota: '22 名',
+        requirements: ['設計作品集', '學習歷程自述', '多元表現綜整心得', '讀書計畫'],
+        tags: ['空間美學', '手繪', '模型製作'],
+        summary: '重視空間創造力、美學素養與社會關懷，需提交個人精選設計作品集。'
+      },
+      {
+        id: 'nccu-comm',
+        university: '國立政治大學',
+        department: '傳播學院大一大二不分系',
+        channel: '申請入學推甄',
+        group: '人文',
+        deadline: '2027-05-03',
+        quota: '45 名',
+        requirements: ['影音/文字作品', '自傳', '讀書計畫', '社團與幹部證明'],
+        tags: ['新聞媒體', '影像創作', '行銷'],
+        summary: '結合理論與實務，培育新世代數位傳播、新聞採訪與影像敘事人才。'
+      },
+      {
+        id: 'ntust-design',
+        university: '國立臺灣科技大學',
+        department: '設計系工業設計組',
+        channel: '申請入學推甄',
+        group: '設計',
+        deadline: '2027-05-08',
+        quota: '18 名',
+        requirements: ['工業設計作品集', '專題實作成果', '學習歷程自述', '競賽獲獎證明'],
+        tags: ['UI/UX', '產品設計', '實作導向'],
+        summary: '強調設計思考與科技應用整合，歷年紅點與 iF 設計獎常勝軍。'
+      },
+      {
+        id: 'ntu-im',
+        university: '國立臺灣大學',
+        department: '工商管理學系科技管理組',
+        channel: '申請入學推甄',
+        group: '商管',
+        deadline: '2027-05-06',
+        quota: '20 名',
+        requirements: ['商業競賽證明', '多元表現綜整心得', '讀書計畫', '英檢證照'],
+        tags: ['管理顧問', '商業分析', '科技'],
+        summary: '結合商管思維與科技趨勢，著重團隊合作、邏輯分析與英語溝通能力。'
+      },
+      {
+        id: 'ncku-me',
+        university: '國立成功大學',
+        department: '機械工程學系',
+        channel: '申請入學推甄',
+        group: '工程',
+        deadline: '2027-05-04',
+        quota: '55 名',
+        requirements: ['自然科學探究實作', '專題報告', '學習歷程自述', '讀書計畫'],
+        tags: ['機器人', '能源工程', '力學'],
+        summary: '培育智慧製造、機器人與綠能領域之關鍵工程研發人才。'
+      },
+      {
+        id: 'tmu-med',
+        university: '臺北醫學大學',
+        department: '藥學系藥學組',
+        channel: '申請入學推甄',
+        group: '醫藥',
+        deadline: '2027-05-07',
+        quota: '32 名',
+        requirements: ['生物/化學實驗報告', '自傳與申請動機', '服務學習紀錄', '讀書計畫'],
+        tags: ['臨床藥學', '生技', '醫療服務'],
+        summary: '結合臨床實務與生技研發，適合對醫藥領域具熱忱與細心特質的學生。'
+      }
+    ];
+
+    // 預設備審繳件項目範本
+    const DEFAULT_DOCS = [
+      '自傳與申請動機',
+      '讀書計畫',
+      '多元表現綜整心得',
+      '推薦信',
+      '競賽/專題佐證資料'
+    ];
+
+    const STORAGE_KEY = 'admission_collab_platform_v1';
+
+    // 應用程式狀態
+    let state = {
+      goals: [],       // [{ programId, priority, notes, addedAt }]
+      milestones: [],  // [{ id, title, date, category, completed }]
+      docsStatus: {},  // { `${programId}_${docName}`: '未開始' | '草稿中' | '請老師修改' | '已定稿' }
+      comments: {},    // { `${programId}_${docName}`: [{ author, role, text, time }] }
+      activeCollabProgramId: null
+    };
+
+    // =========================================================================
+    // 2. 初始化與 localStorage 存取
+    // =========================================================================
+    function getDefaultState() {
+      return {
+        goals: [
+          {
+            programId: 'ntu-csie',
+            priority: '衝刺',
+            notes: '已取得 APCS 觀念 4 級 / 實作 4 級，目前正在整理高二資訊專題 GitHub 連結。',
+            addedAt: '2026-10-01'
+          },
+          {
+            programId: 'nthu-ipst',
+            priority: '務實',
+            notes: '強調高中三年跨領域社團幹部經歷與偏鄉資訊志工服務成果。',
+            addedAt: '2026-10-05'
+          },
+          {
+            programId: 'ntust-design',
+            priority: '保底',
+            notes: '將資訊專題的介面設計截圖納入作品集，凸顯技術與美感結合優勢。',
+            addedAt: '2026-10-10'
+          }
+        ],
+        milestones: [
+          { id: 'ms-1', title: '完成清大拾穗計畫自傳初稿', date: '2026-11-05', category: '備審製作', completed: true },
+          { id: 'ms-2', title: '請導師與資訊老師撰寫推薦信', date: '2026-11-08', category: '推薦信', completed: false },
+          { id: 'ms-3', title: '清大不分系 特殊選才報名截止', date: '2026-11-12', category: '重要截止', completed: false },
+          { id: 'ms-4', title: '台大資工 特殊選才報名與上傳', date: '2026-11-18', category: '報名繳費', completed: false },
+          { id: 'ms-5', title: '整理自我介紹 3 分鐘模擬面試稿', date: '2026-12-01', category: '面試準備', completed: false }
+        ],
+        docsStatus: {
+          'ntu-csie_自傳與申請動機': '草稿中',
+          'ntu-csie_讀書計畫': '未開始',
+          'ntu-csie_多元表現綜整心得': '請老師修改',
+          'ntu-csie_推薦信': '草稿中',
+          'ntu-csie_競賽/專題佐證資料': '已定稿',
+          'nthu-ipst_自傳與申請動機': '已定稿',
+          'nthu-ipst_多元表現綜整心得': '請老師修改'
+        },
+        comments: {
+          'ntu-csie_多元表現綜整心得': [
+            {
+              author: '我（學生）',
+              role: 'student',
+              text: '老師您好，想請教這段專題心得是否需要補充效能測試的具體數據？',
+              time: '昨天 20:15'
+            },
+            {
+              author: '陳老師（指導老師）',
+              role: 'teacher',
+              text: '建議加上前後對比的數據圖表，教授一眼就能看出你優化的成效！',
+              time: '今天 09:40'
+            }
+          ],
+          'nthu-ipst_多元表現綜整心得': [
+            {
+              author: '我（學生）',
+              role: 'student',
+              text: '已完成偏鄉服務的反思段落，再麻煩老師幫我順一下語句。',
+              time: '前天 18:30'
+            }
+          ]
+        },
+        activeCollabProgramId: 'ntu-csie'
+      };
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          state = JSON.parse(saved);
+        } else {
+          state = getDefaultState();
+          saveState();
+        }
+      } catch (e) {
+        console.error('讀取 localStorage 失敗:', e);
+        state = getDefaultState();
+      }
+      if (!state.activeCollabProgramId && state.goals.length > 0) {
+        state.activeCollabProgramId = state.goals[0].programId;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('儲存 localStorage 失敗:', e);
+      }
+      updateNavBadge();
+    }
+
+    function resetDemoData() {
+      state = getDefaultState();
+      saveState();
+      renderAll();
+      showToast('已還原為預設範例資料！', 'info');
+    }
+
+    // =========================================================================
+    // 3. 分頁切換與 Toast 通知
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.remove('active');
+      });
+      const targetPanel = document.getElementById(`tab-${tabName}`);
+      if (targetPanel) targetPanel.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-btn active flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-indigo-50 text-indigo-700';
+        } else {
+          btn.className = 'nav-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+        }
+      });
+
+      if (tabName === 'goals') renderGoals();
+      if (tabName === 'timeline') renderTimeline();
+      if (tabName === 'collab') renderCollab();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 text-white',
+        info: 'bg-indigo-700 text-white',
+        warning: 'bg-amber-600 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        info: 'fa-circle-info text-indigo-200',
+        warning: 'fa-triangle-exclamation text-amber-200'
+      };
+      toast.className = `toast-enter flex items-center gap-2.5 px-4 py-2.5 rounded-full shadow-lg text-sm font-medium ${colors[type] || colors.success}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2400);
+    }
+
+    function updateNavBadge() {
+      const badge = document.getElementById('nav-goals-badge');
+      if (badge) badge.textContent = state.goals.length;
+    }
+
+    // =========================================================================
+    // 4. 分頁 1：智慧搜尋與篩選
+    // =========================================================================
+    function renderPrograms() {
+      const keyword = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const channel = document.getElementById('filter-channel').value;
+      const group = document.getElementById('filter-group').value;
+
+      const filtered = PROGRAMS_DB.filter(p => {
+        const matchChannel = channel === '全部' || p.channel === channel;
+        const matchGroup = group === '全部' || p.group === group;
+        const text = `${p.university} ${p.department} ${p.channel} ${p.group} ${p.tags.join(' ')} ${p.requirements.join(' ')} ${p.summary}`.toLowerCase();
+        const matchKeyword = !keyword || text.includes(keyword);
+        return matchChannel && matchGroup && matchKeyword;
+      });
+
+      document.getElementById('search-count').textContent = filtered.length;
+      const grid = document.getElementById('programs-grid');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-12 text-center border border-slate-200">
+            <i class="fa-solid fa-magnifying-glass text-4xl text-slate-300 mb-3"></i>
+            <p class="text-slate-600 font-semibold">找不到符合條件的校系</p>
+            <p class="text-sm text-slate-400 mt-1">試著放寬篩選條件或換個關鍵字吧！</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const isAdded = state.goals.some(g => g.programId === p.id);
+        const channelBadge = p.channel === '特殊選才'
+          ? 'bg-amber-50 text-amber-700 border-amber-200'
+          : 'bg-blue-50 text-blue-700 border-blue-200';
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden">
+            <div class="p-5 flex-1">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${channelBadge}">${p.channel}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">${p.group}學群</span>
+                </div>
+                <span class="text-xs font-medium text-slate-400 whitespace-nowrap">名額 ${p.quota}</span>
+              </div>
+
+              <p class="text-xs font-semibold text-indigo-600 mb-0.5">${p.university}</p>
+              <h3 class="text-lg font-bold text-slate-900 mb-2">${p.department}</h3>
+              <p class="text-xs text-slate-500 leading-relaxed mb-4">${p.summary}</p>
+
+              <div class="space-y-2 pt-3 border-t border-slate-100">
+                <div class="flex items-center gap-2 text-xs text-slate-600">
+                  <i class="fa-regular fa-calendar text-indigo-500 w-4 text-center"></i>
+                  <span>報名截止：<strong class="text-slate-800">${p.deadline}</strong></span>
+                </div>
+                <div class="flex items-start gap-2 text-xs text-slate-600">
+                  <i class="fa-regular fa-file-lines text-indigo-500 w-4 text-center mt-0.5"></i>
+                  <div class="flex flex-wrap gap-1">
+                    ${p.requirements.map(r => `<span class="px-2 py-0.5 rounded bg-indigo-50/70 text-indigo-700">${r}</span>`).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+              <div class="flex gap-1.5 flex-wrap">
+                ${p.tags.slice(0, 2).map(t => `<span class="text-[11px] text-slate-500">#${t}</span>`).join('')}
+              </div>
+              <button onclick="toggleGoal('${p.id}')"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${isAdded
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200'
+                  : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm'}">
+                ${isAdded ? '<i class="fa-solid fa-check mr-1"></i>已加入目標' : '<i class="fa-solid fa-plus mr-1"></i>加入目標'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function clearSearchFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-channel').value = '全部';
+      document.getElementById('filter-group').value = '全部';
+      renderPrograms();
+    }
+
+    function toggleGoal(programId) {
+      const idx = state.goals.findIndex(g => g.programId === programId);
+      const program = PROGRAMS_DB.find(p => p.id === programId);
+      if (idx >= 0) {
+        state.goals.splice(idx, 1);
+        if (state.activeCollabProgramId === programId) {
+          state.activeCollabProgramId = state.goals.length > 0 ? state.goals[0].programId : null;
+        }
+        showToast(`已從清單移除「${program.department}」`, 'warning');
+      } else {
+        state.goals.push({
+          programId,
+          priority: '務實',
+          notes: '',
+          addedAt: new Date().toISOString().split('T')[0]
+        });
+        if (!state.activeCollabProgramId) state.activeCollabProgramId = programId;
+        showToast(`已加入目標清單：${program.university} ${program.department}！`);
+      }
+      saveState();
+      renderPrograms();
+      renderGoals();
+    }
+
+    // =========================================================================
+    // 5. 分頁 2：目標制定（我的志願清單）
+    // =========================================================================
+    function renderGoals() {
+      const container = document.getElementById('goals-list');
+      document.getElementById('stat-goal-count').textContent = state.goals.length;
+
+      // 計算最近截止天數
+      if (state.goals.length > 0) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const daysArr = state.goals.map(g => {
+          const p = PROGRAMS_DB.find(x => x.id === g.programId);
+          if (!p) return Infinity;
+          const d = new Date(p.deadline);
+          return Math.ceil((d - today) / (1000 * 60 * 60 * 24));
+        }).filter(d => d >= 0);
+        document.getElementById('stat-nearest-days').textContent = daysArr.length > 0 ? Math.min(...daysArr) : '0';
+      } else {
+        document.getElementById('stat-nearest-days').textContent = '--';
+      }
+
+      // 計算整體準備進度（結合里程碑與備審文件定稿率）
+      const totalMs = state.milestones.length;
+      const doneMs = state.milestones.filter(m => m.completed).length;
+      let totalDocs = state.goals.length * DEFAULT_DOCS.length;
+      let docScore = 0;
+      state.goals.forEach(g => {
+        DEFAULT_DOCS.forEach(doc => {
+          const st = state.docsStatus[`${g.programId}_${doc}`] || '未開始';
+          if (st === '已定稿') docScore += 1;
+          else if (st === '請老師修改') docScore += 0.7;
+          else if (st === '草稿中') docScore += 0.35;
+        });
+      });
+      const overallPct = (totalMs + totalDocs) > 0
+        ? Math.round(((doneMs + docScore) / (totalMs + totalDocs)) * 100)
+        : 0;
+      document.getElementById('stat-overall-progress-text').textContent = `${overallPct}%`;
+      document.getElementById('stat-overall-progress-bar').style.width = `${overallPct}%`;
+
+      if (state.goals.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-12 text-center border border-slate-200">
+            <i class="fa-regular fa-folder-open text-4xl text-slate-300 mb-3"></i>
+            <p class="text-slate-700 font-semibold">目前還沒有加入任何目標校系</p>
+            <p class="text-sm text-slate-400 mt-1 mb-4">前往「校系探索」搜尋並加入你的心儀志願吧！</p>
+            <button onclick="switchTab('search')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">
+              前往探索校系
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const priorityOrder = { '衝刺': 1, '務實': 2, '保底': 3 };
+      const sortedGoals = [...state.goals].sort((a, b) => (priorityOrder[a.priority] || 9) - (priorityOrder[b.priority] || 9));
+
+      container.innerHTML = sortedGoals.map((g, index) => {
+        const p = PROGRAMS_DB.find(x => x.id === g.programId);
+        if (!p) return '';
+        const priorityStyles = {
+          '衝刺': 'bg-rose-50 text-rose-700 border-rose-200',
+          '務實': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+          '保底': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        };
+
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-indigo-200 transition">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center shrink-0">
+                  #${index + 1}
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="text-xs font-semibold text-indigo-600">${p.university}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">${p.channel}</span>
+                    <span class="text-xs text-slate-400">截止：${p.deadline}</span>
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-900">${p.department}</h3>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 self-start md:self-center">
+                <select onchange="updateGoalPriority('${p.id}', this.value)"
+                  class="px-3 py-1.5 rounded-xl border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer ${priorityStyles[g.priority] || priorityStyles['務實']}">
+                  <option value="衝刺" ${g.priority === '衝刺' ? 'selected' : ''}>衝刺志願</option>
+                  <option value="務實" ${g.priority === '務實' ? 'selected' : ''}>務實志願</option>
+                  <option value="保底" ${g.priority === '保底' ? 'selected' : ''}>保底志願</option>
+                </select>
+                <button onclick="openCollabFor('${p.id}')" title="前往備審協作"
+                  class="px-3 py-1.5 rounded-xl border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-xs font-semibold transition">
+                  <i class="fa-solid fa-file-pen mr-1"></i>備審
+                </button>
+                <button onclick="toggleGoal('${p.id}')" title="移除目標"
+                  class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                  <i class="fa-regular fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1.5">個人優勢 / 準備備註</label>
+              <textarea rows="2" onchange="updateGoalNotes('${p.id}', this.value)"
+                placeholder="記錄你符合此校系的優勢、競賽經歷或需要加強的地方..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">${g.notes || ''}</textarea>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateGoalPriority(programId, priority) {
+      const g = state.goals.find(x => x.programId === programId);
+      if (g) {
+        g.priority = priority;
+        saveState();
+        renderGoals();
+        showToast(`已將優先級更新為「${priority}」`, 'info');
+      }
+    }
+
+    function updateGoalNotes(programId, notes) {
+      const g = state.goals.find(x => x.programId === programId);
+      if (g) {
+        g.notes = notes;
+        saveState();
+        showToast('已自動儲存個人備註');
+      }
+    }
+
+    function openCollabFor(programId) {
+      state.activeCollabProgramId = programId;
+      saveState();
+      switchTab('collab');
+    }
+
+    // =========================================================================
+    // 6. 分頁 3：時程規劃（里程碑與待辦）
+    // =========================================================================
+    function renderTimeline() {
+      const list = document.getElementById('timeline-list');
+      const sorted = [...state.milestones].sort((a, b) => a.date.localeCompare(b.date));
+
+      const total = sorted.length;
+      const done = sorted.filter(m => m.completed).length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('milestone-progress-text').textContent = `${done} / ${total} (${pct}%)`;
+      document.getElementById('milestone-progress-bar').style.width = `${pct}%`;
+
+      if (sorted.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-400 py-6">目前尚無里程碑，請從左側表單新增待辦事項。</p>`;
+        return;
+      }
+
+      const catStyles = {
+        '備審製作': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        '報名繳費': 'bg-amber-50 text-amber-700 border-amber-200',
+        '推薦信': 'bg-purple-50 text-purple-700 border-purple-200',
+        '面試準備': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        '重要截止': 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+
+      list.innerHTML = sorted.map(m => {
+        const dotColor = m.completed ? 'bg-emerald-500 ring-emerald-100' : 'bg-indigo-600 ring-indigo-100';
+        return `
+          <div class="relative flex items-start justify-between gap-3 p-3.5 rounded-xl border ${m.completed ? 'bg-slate-50 border-slate-100' : 'bg-white border-slate-200 hover:border-indigo-200'} transition">
+            <!-- 時間軸圓點 -->
+            <span class="absolute -left-[33px] top-5 w-3.5 h-3.5 rounded-full ${dotColor} ring-4"></span>
+
+            <label class="flex items-start gap-3 cursor-pointer flex-1">
+              <input type="checkbox" ${m.completed ? 'checked' : ''} onchange="toggleMilestone('${m.id}')"
+                class="mt-1 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="text-xs font-bold text-slate-500">${m.date}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${catStyles[m.category] || catStyles['備審製作']}">${m.category}</span>
+                </div>
+                <p class="text-sm font-semibold ${m.completed ? 'line-through text-slate-400' : 'text-slate-800'}">${m.title}</p>
+              </div>
+            </label>
+
+            <button onclick="deleteMilestone('${m.id}')" title="刪除待辦"
+              class="text-slate-300 hover:text-rose-500 p-1 transition">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addMilestone(e) {
+      e.preventDefault();
+      const title = document.getElementById('ms-title').value.trim();
+      const date = document.getElementById('ms-date').value;
+      const category = document.getElementById('ms-category').value;
+      if (!title || !date) return;
+
+      state.milestones.push({
+        id: 'ms-' + Date.now(),
+        title,
+        date,
+        category,
+        completed: false
+      });
+      saveState();
+      renderTimeline();
+      e.target.reset();
+      showToast('已新增自訂里程碑！');
+    }
+
+    function toggleMilestone(id) {
+      const m = state.milestones.find(x => x.id === id);
+      if (m) {
+        m.completed = !m.completed;
+        saveState();
+        renderTimeline();
+        if (m.completed) showToast('太棒了！已完成一項里程碑 🎉');
+      }
+    }
+
+    function deleteMilestone(id) {
+      state.milestones = state.milestones.filter(x => x.id !== id);
+      saveState();
+      renderTimeline();
+      showToast('已移除待辦事項', 'info');
+    }
+
+    // =========================================================================
+    // 7. 分頁 4：繳件協作（備審檢核與留言板）
+    // =========================================================================
+    function renderCollab() {
+      const tabsContainer = document.getElementById('collab-program-tabs');
+      const content = document.getElementById('collab-content');
+
+      if (state.goals.length === 0) {
+        tabsContainer.innerHTML = '';
+        content.innerHTML = `
+          <div class="bg-white rounded-2xl p-12 text-center border border-slate-200">
+            <i class="fa-regular fa-comments text-4xl text-slate-300 mb-3"></i>
+            <p class="text-slate-700 font-semibold">請先加入目標校系</p>
+            <p class="text-sm text-slate-400 mt-1 mb-4">加入目標後即可在此管理備審狀態並與師長進行協作留言。</p>
+            <button onclick="switchTab('search')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">
+              前往探索校系
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (!state.activeCollabProgramId || !state.goals.some(g => g.programId === state.activeCollabProgramId)) {
+        state.activeCollabProgramId = state.goals[0].programId;
+      }
+
+      tabsContainer.innerHTML = state.goals.map(g => {
+        const p = PROGRAMS_DB.find(x => x.id === g.programId);
+        if (!p) return '';
+        const active = p.id === state.activeCollabProgramId;
+        return `
+          <button onclick="selectCollabProgram('${p.id}')"
+            class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap border transition ${active
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+            ${p.university} · ${p.department}
+          </button>
+        `;
+      }).join('');
+
+      const activeProgram = PROGRAMS_DB.find(x => x.id === state.activeCollabProgramId);
+      const statusStyles = {
+        '未開始': 'bg-slate-100 text-slate-600 border-slate-200',
+        '草稿中': 'bg-blue-50 text-blue-700 border-blue-200',
+        '請老師修改': 'bg-amber-50 text-amber-700 border-amber-200',
+        '已定稿': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      };
+
+      content.innerHTML = `
+        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <p class="text-xs font-bold text-indigo-600">${activeProgram.channel} · 截止日 ${activeProgram.deadline}</p>
+            <h3 class="text-lg font-bold text-slate-900">${activeProgram.university} ${activeProgram.department}</h3>
+          </div>
+          <span class="text-xs text-slate-500">共 ${DEFAULT_DOCS.length} 項備審檢核項目</span>
+        </div>
+
+        <div class="space-y-4">
+          ${DEFAULT_DOCS.map((docName, idx) => {
+            const key = `${activeProgram.id}_${docName}`;
+            const currentStatus = state.docsStatus[key] || '未開始';
+            const docComments = state.comments[key] || [];
+            const inputId = `comment-input-${idx}`;
+            const roleId = `comment-role-${idx}`;
+
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-sm">
+                      <i class="fa-regular fa-file-lines"></i>
+                    </div>
+                    <div>
+                      <h4 class="font-bold text-slate-900 text-sm sm:text-base">${docName}</h4>
+                      <p class="text-xs text-slate-400">${docComments.length} 則協作討論留言</p>
+                    </div>
+                  </div>
+                  <select onchange="updateDocStatus('${key}', this.value)"
+                    class="px-3 py-1.5 rounded-xl border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer self-start sm:self-center ${statusStyles[currentStatus]}">
+                    <option value="未開始" ${currentStatus === '未開始' ? 'selected' : ''}>未開始</option>
+                    <option value="草稿中" ${currentStatus === '草稿中' ? 'selected' : ''}>草稿中</option>
+                    <option value="請老師修改" ${currentStatus === '請老師修改' ? 'selected' : ''}>請老師修改</option>
+                    <option value="已定稿" ${currentStatus === '已定稿' ? 'selected' : ''}>已定稿</option>
+                  </select>
+                </div>
+
+                <!-- 模擬協作留言板 -->
+                <div class="bg-slate-50/70 p-4 space-y-3">
+                  ${docComments.length > 0 ? `
+                    <div class="space-y-2.5">
+                      ${docComments.map(c => `
+                        <div class="flex items-start gap-2.5">
+                          <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs shrink-0 ${c.role === 'teacher' ? 'bg-amber-100 text-amber-700' : 'bg-indigo-100 text-indigo-700'}">
+                            <i class="fa-solid ${c.role === 'teacher' ? 'fa-chalkboard-user' : 'fa-user-graduate'}"></i>
+                          </div>
+                          <div class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 flex-1 shadow-xs">
+                            <div class="flex items-center justify-between gap-2 mb-0.5">
+                              <span class="text-xs font-bold ${c.role === 'teacher' ? 'text-amber-700' : 'text-indigo-700'}">${c.author}</span>
+                              <span class="text-[11px] text-slate-400">${c.time}</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${c.text}</p>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : `<p class="text-xs text-slate-400">尚無協作留言，留下筆記或向老師提問吧！</p>`}
+
+                  <form onsubmit="addComment(event, '${key}', '${inputId}', '${roleId}')" class="flex flex-col sm:flex-row gap-2 pt-2">
+                    <select id="${roleId}" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="student">我（學生）</option>
+                      <option value="teacher">指導老師</option>
+                    </select>
+                    <input id="${inputId}" type="text" required placeholder="輸入修改建議、筆記或給老師的提問..."
+                      class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition whitespace-nowrap">
+                      <i class="fa-regular fa-paper-plane mr-1"></i>發送
+                    </button>
+                  </form>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function selectCollabProgram(programId) {
+      state.activeCollabProgramId = programId;
+      saveState();
+      renderCollab();
+    }
+
+    function updateDocStatus(key, status) {
+      state.docsStatus[key] = status;
+      saveState();
+      renderCollab();
+      showToast(`文件狀態已更新為「${status}」`);
+    }
+
+    function addComment(e, key, inputId, roleId) {
+      e.preventDefault();
+      const input = document.getElementById(inputId);
+      const roleSelect = document.getElementById(roleId);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const role = roleSelect.value;
+      const author = role === 'teacher' ? '指導老師' : '我（學生）';
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      if (!state.comments[key]) state.comments[key] = [];
+      state.comments[key].push({
+        author,
+        role,
+        text,
+        time: `剛剛 ${timeStr}`
+      });
+
+      saveState();
+      renderCollab();
+      showToast('已發送協作留言！');
+    }
+
+    // =========================================================================
+    // 8. 綁定事件與啟動
+    // =========================================================================
+    function renderAll() {
+      updateNavBadge();
+      renderPrograms();
+      renderGoals();
+      renderTimeline();
+      renderCollab();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+
+      document.getElementById('search-input').addEventListener('input', renderPrograms);
+      document.getElementById('filter-channel').addEventListener('change', renderPrograms);
+      document.getElementById('filter-group').addEventListener('change', renderPrograms);
+    });
+  </script>
+</body>
+</html>
